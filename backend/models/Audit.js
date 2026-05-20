@@ -47,6 +47,20 @@ const auditSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.Mixed,
       default: {},
     },
+
+    isOutdated: {
+      type: Boolean,
+      default: false,
+    },
+
+    pricingChanges: {
+      type: mongoose.Schema.Types.Mixed,
+      default: {},
+    },
+
+    lastCheckedAt: {
+      type: Date,
+    },
   },
   {
     timestamps: true,
