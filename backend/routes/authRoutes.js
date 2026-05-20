@@ -71,6 +71,7 @@ router.post("/send-link", async (req, res) => {
     // verification link
     const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/$/, "");
     const verifyLink = `${frontendUrl}/verify/${token}`;
+    console.log(`🔑 Verification Link: ${verifyLink}`);
     
     // send mail via EmailJS
     await sendLoginVerificationEmail(email, verifyLink);

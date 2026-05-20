@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   PieChart,
   Pie,
@@ -17,6 +17,7 @@ const COLORS = ["#4DA8DA", "#2E8BC0", "#145DA0", "#0B3C5D", "#1B4965"];
 const Result = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { id } = useParams();
 
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -33,8 +34,8 @@ const Result = () => {
         const stateTools = stateAudit?.tools || [];
         const stateSummary = location.state?.summary || "";
 
-        // Show freshly generated response immediately after submit.
-        if (stateTools.length > 0) {
+        // Show freshly generated response immediately after submit (only if we are not requesting a specific ID).
+        if (!id && stateTools.length > 0) {
           const formatted = stateTools.map((tool) => ({
             name: tool.tool,
             plan: tool.plan || "-",
@@ -56,8 +57,10 @@ const Result = () => {
           return;
         }
 
+        const endpointUrl = id ? endpoints.getAuditById(id) : endpoints.getLatestAudit();
+
         const res = await fetch(
-          endpoints.getLatestAudit(),
+          endpointUrl,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -97,7 +100,7 @@ const Result = () => {
     };
 
     fetchData();
-  }, [location.state, navigate]);
+  }, [id, location.state, navigate]);
 
   // Loader
   if (loading) {

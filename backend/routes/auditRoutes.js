@@ -238,6 +238,53 @@ router.get(
 
 
 // =============================
+// 🟢 GET SINGLE AUDIT BY ID
+// =============================
+
+router.get(
+  "/:id",
+
+  async (req, res) => {
+
+    try {
+      const { id } = req.params;
+      const mongoose = require("mongoose");
+
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid Audit ID format",
+        });
+      }
+
+      const audit = await Audit.findOne({
+        _id: id,
+        userEmail: req.user.email,
+      });
+
+      if (!audit) {
+        return res.status(404).json({
+          success: false,
+          message: "Audit not found",
+        });
+      }
+
+      res.json({
+        success: true,
+        data: audit,
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: "Error retrieving audit",
+        error: error.message,
+      });
+    }
+  }
+);
+
+
+// =============================
 // 🟢 DELETE ONE AUDIT
 // =============================
 
