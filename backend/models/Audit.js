@@ -42,6 +42,11 @@ const auditSchema = new mongoose.Schema(
     ],
 
     summary: String,
+
+    pricingSnapshot: {
+      type: mongoose.Schema.Types.Mixed,
+      default: {},
+    },
   },
   {
     timestamps: true,

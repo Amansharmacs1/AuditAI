@@ -56,6 +56,10 @@ const leadSchema = new mongoose.Schema(
       required: true,
       unique: true,
     },
+    pricingSnapshot: {
+      type: mongoose.Schema.Types.Mixed,
+      default: {},
+    },
   },
   {
     timestamps: true,
