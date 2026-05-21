@@ -35,6 +35,7 @@ export const endpoints = {
   getAuditById: (auditId) => getEndpoint(`/api/audit/${auditId}`),
   reAudit: (auditId) => getEndpoint(`/api/audit/${auditId}/re-audit`),
   deleteAudit: (auditId) => getEndpoint(`/api/audit/${auditId}`),
+  getAuditById: (auditId) => getEndpoint(`/api/audit/${auditId}`),
 
   // Auth routes
   quickLogin: () => getEndpoint('/api/auth/quick-login'),

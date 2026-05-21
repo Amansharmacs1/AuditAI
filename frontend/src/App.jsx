@@ -81,6 +81,15 @@ const App = () => {
             />
 
             <Route
+              path="/audit/:id"
+              element={
+                <ProtectedRoute>
+                  <Result />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
               path="/history"
               element={
                 <ProtectedRoute>
