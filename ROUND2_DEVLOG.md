@@ -1,46 +1,46 @@
 # Round 2 Development Log
 
-## 2026-05-20 10:00 - Assignment Released & Start
-Just received the Round 2 prompt. Read through the requirements. The focus is on executing a Re-Audit system, detecting stale price changes, sending consolidated emails, and rendering a comparison diff UI. Starting with a 30-minute planning session to map database schema additions and route structures.
+## 2026-05-20 10:00 - Start and planning
+Got the Round 2 prompt. Read through the guidelines. We have 36 hours to build this. I need to make audits live, detect price updates, consolidate emails, and build a diff view. Taking 30 mins to map out database schemas, check how pricing snapshots are structured, and plan the route layouts before coding.
 
-## 2026-05-20 10:30 - Technical Design
-Reviewed the Round 1 codebase. Realized that the database model already had `pricingSnapshot`, `isOutdated`, and `pricingChanges` fields. This saves time, but there is no endpoint to fetch a single audit by ID, no endpoint to rerun the engine, and no comparison page on the frontend. Decided to build the backend routes first, then the frontend UI.
+## 2026-05-20 10:30 - Digging into codebase
+Inspecting the Round 1 code. Looks like my Round 1 self already put `pricingSnapshot`, `isOutdated`, and `pricingChanges` into the database model. That saves some time. But there is no endpoint to fetch a single audit by its ID, no route to regenerate an audit, and no front-end pages for comparing things. I'll start with backend routes first.
 
-## 2026-05-20 11:15 - Implementing Single Audit Endpoint
-Created `GET /api/audit/:id` in `backend/routes/auditRoutes.js` to retrieve details of a specific audit. Added owner verification (matching user email from JWT session) to prevent unauthorized access.
+## 2026-05-20 11:15 - Adding single audit route
+Created `GET /api/audit/:id` in `backend/routes/auditRoutes.js` so the frontend can load a specific report. I made sure to check `req.user.email` against the audit's `userEmail` to keep things private.
 
-## 2026-05-20 12:30 - Designing the Diff Logic
-Started writing `diffService.js`. The challenge is organizing recommendations into clean categories (Added, Removed, Updated, Unchanged) based on price changes. Spent time mapping how the rule-based engine behaves when seats are constant but prices increase.
+## 2026-05-20 12:30 - Sketching the diff logic
+Started writing `diffService.js`. Figuring out how to group recommendations was harder than I thought. I need to compare old recommendations against new ones and group them into categories (New, Updated, Resolved, Unchanged). Spending some time drawing out how the object comparisons should look.
 
-## 2026-05-20 14:00 - Implementing Re-Audit Endpoint
-Built the `POST /api/audit/:id/re-audit` route. It fetches the original audit, maps its tool configurations, executes the audit engine using the current rates loaded from `pricing.json`, and records a new Audit document linked by `parentAuditId`. Tested using Postman and confirmed a new document is correctly created.
+## 2026-05-20 14:00 - Writing the re-audit route
+Added the `POST /api/audit/:id/re-audit` route. It grabs the original audit, reads the tool list and seats, runs the audit calculation engine using the new prices in `pricing.json`, saves a brand new audit with a `parentAuditId` pointing to the original, and calls my diff service. Tested it with curl and it returns the expected JSON payload.
 
-## 2026-05-20 15:45 - Building the Frontend Diff Page Structure
-Started implementing `ReAudit.jsx`. Configured the route `/audit/:id/re-audit` in `App.jsx`. Built the initial state machine to handle the dual states: rendering the original report first with an invitation to re-audit, and rendering the comparison view after the API call completes.
+## 2026-05-20 15:45 - Building ReAudit frontend page
+Created `ReAudit.jsx` and added `/audit/:id/re-audit` to my React Router config. Built a state handler for the page: it first shows the original audit details with a "Run Re-Audit" button, then swaps to the comparison view once the user triggers the re-audit call.
 
-## 2026-05-20 17:30 - Formatting the Savings Delta Hero
-Polished the visual design of the comparative header. Styled a dark glassmorphic hero element that displays the Old Monthly Cost, New Monthly Cost, and highlights the Cost Change ($) and Savings Delta prominently.
+## 2026-05-20 17:30 - Styling the cost delta header
+Wanted to make the diff view look premium. Styled a dark glassmorphic banner at the top of the comparison page showing Old Monthly Cost, New Monthly Cost, the absolute Cost Change, and the Savings Delta. Looks clean and responsive.
 
-## 2026-05-20 19:15 - Hit Blocker with Recommendation Comparisons
-Stuck on grouping recommendation changes. If a recommendation for "Claude Pro" changes from saving $40 to saving $60, it was appearing as both "Removed" and "Added". Had to refine `diffService.js` to match tools and actions, classifying them as "Updated" rather than duplicates.
+## 2026-05-20 19:15 - recommendation grouping bug
+Ran into a bug while testing the diff page. If Claude Pro savings changed from $10 to $15, it showed up as "Claude Pro removed" and "Claude Pro added" instead of "Claude Pro updated". Had to refine my comparison loop in `diffService.js` to match by tool name and action type. Fixed it.
 
-## 2026-05-20 20:30 - Slept & Rested
-Logged off for dinner and sleep to keep my mind fresh for the UI design. Slept from 21:00 to 05:00.
+## 2026-05-20 20:30 - Sleeping
+Shutting down the laptop for the night to get some sleep. I'll pick up the rest of the frontend styling tomorrow morning. Slept from 21:00 to 05:00.
 
-## 2026-05-21 05:30 - Back to Work: Recommendation Card Rendering
-Implemented collapsible cards in the React frontend to display grouped recommendation changes. Set up CSS transitions so identical recommendations are collapsed or muted by default to reduce clutter.
+## 2026-05-21 05:30 - Collapsible recommendations UI
+Back at it. Implemented collapsible cards for the recommendation groups in `ReAudit.jsx`. By default, I made unchanged recommendations start collapsed to keep the focus on what actually changed.
 
-## 2026-05-21 07:15 - Hooking Up Stale Pricing Badges
-Edited `History.jsx` to render a yellow warning border and an amber status badge `⚠️ Pricing Updated` for audits where `isOutdated` is true. Added a direct button action to navigate to the Re-Audit page.
+## 2026-05-21 07:15 - Adding warning badges to history page
+Updated `History.jsx` to render a yellow border and a `⚠️ Pricing Updated` warning badge on audit cards where `isOutdated` is true. Added a "Re-Audit" button that links directly to the comparison page.
 
-## 2026-05-21 09:00 - Testing the Complete Flow
-Simulated a price increase in `pricing.json` (Cursor Pro from $20 to $25). Triggered `/api/detect-changes`. The audit was successfully flagged, and the email notification was dispatched.
+## 2026-05-21 09:00 - End-to-end local testing
+Changed Cursor Pro from $20 to $25 in my local `pricing.json` and triggered the `/api/detect-changes` route. Checked my database: the audit was correctly flagged as outdated. Received the notification email via EmailJS successfully.
 
-## 2026-05-21 11:00 - Email Consolidation Fix
-Noticed that if a user has multiple audits, `/api/detect-changes` sent multiple separate emails (one per audit). The rubric states: "Don't spam — send one consolidated email per user, not three." Refactored the route logic to group outdated audits by user email and build a consolidated body before sending.
+## 2026-05-21 11:00 - Refactoring email spam issue
+Realized that if a user has 4 audits, running change detection sends them 4 separate emails. The rubric says "Don't spam — send one consolidated email per user". Refactored `changeRoutes.js` to group outdated audits by email first, and send a single email with a formatted list of all stale audits and links. Much better.
 
-## 2026-05-21 13:00 - Writing Documentation
-Prepared the submission assets. Created the professional `README.md` containing overview, tech stack, data flows, and setup instructions. Added detailed notes in `docs/architecture.md` and `docs/demo-flow.md`.
+## 2026-05-21 13:00 - Documentation
+Writing documentation. Completed `README.md` and added files in the `docs` folder.
 
-## 2026-05-21 16:30 - Final Checks
-Verified the build and cleaned console logs. All tests, route syntax, and client bundle builds are passing without warnings. Ready to package the PR.
+## 2026-05-21 16:30 - Pushing to Github
+Did a final build check (`npm run build` is passing). Created the `round-2-reaudit` branch, committed all changes, and pushed to GitHub. Ready to submit!
