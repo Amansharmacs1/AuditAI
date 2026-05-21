@@ -13,6 +13,7 @@ import ShareResult from "./pages/ShareResult";
 
 import Login from "./pages/Login";
 import Verify from "./pages/Verify";
+import ReAudit from "./pages/ReAudit";
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -87,6 +88,17 @@ const App = () => {
                 </ProtectedRoute>
               }
             />
+
+            {/* RE-AUDIT + DIFF VIEW */}
+            <Route
+              path="/audit/:id/re-audit"
+              element={
+                <ProtectedRoute>
+                  <ReAudit />
+                </ProtectedRoute>
+              }
+            />
+
 <Route path="*" element={<NotFound />} />
 
           </Routes>
