@@ -52,11 +52,8 @@ const Verify = () => {
         }
 
       } catch (err) {
-
-        console.log(err);
-
+        console.error("Verify error:", err.message);
         navigate("/login");
-
       }
     };
 

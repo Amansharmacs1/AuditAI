@@ -6,35 +6,18 @@ const EMAILJS_SERVICE_ID = process.env.EMAILJS_SERVICE_ID;
 const EMAILJS_PUBLIC_KEY = process.env.EMAILJS_PUBLIC_KEY;
 const EMAILJS_PRIVATE_KEY = process.env.EMAILJS_PRIVATE_KEY;
 
-// Startup Debug Check
-console.log("🛠️  EmailJS Initialization Check:", {
-  serviceId: EMAILJS_SERVICE_ID ? "PRESENT ✅" : "MISSING ❌",
-  publicKey: EMAILJS_PUBLIC_KEY ? "PRESENT ✅" : "MISSING ❌",
-  privateKey: EMAILJS_PRIVATE_KEY ? "PRESENT ✅" : "MISSING ❌",
-});
-
 /**
  * Generic internal function to send email via EmailJS REST API.
  */
 const sendEmail = async ({ templateId, templateParams }) => {
-  // Debug logging for configuration
   if (!EMAILJS_SERVICE_ID || !EMAILJS_PUBLIC_KEY || !EMAILJS_PRIVATE_KEY) {
-    console.error("❌ EmailJS Config Missing:", {
-      service: !!EMAILJS_SERVICE_ID,
-      public: !!EMAILJS_PUBLIC_KEY,
-      private: !!EMAILJS_PRIVATE_KEY
-    });
-    throw new Error("Email service is currently unavailable.");
+    throw new Error("Email service is currently unavailable — missing EmailJS config.");
   }
 
   try {
-    console.log(`📧 Attempting to send email via EmailJS (Template: ${templateId})...`);
-    
     const response = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         service_id: EMAILJS_SERVICE_ID,
         template_id: templateId,
@@ -47,18 +30,13 @@ const sendEmail = async ({ templateId, templateParams }) => {
     const responseText = await response.text();
 
     if (!response.ok) {
-      console.error("❌ EmailJS API Error:", {
-        status: response.status,
-        text: responseText,
-        template: templateId
-      });
-      throw new Error(`EmailJS failed with status ${response.status}: ${responseText}`);
+      throw new Error(`EmailJS failed (${response.status}): ${responseText}`);
     }
 
-    console.log(`✅ Email sent successfully via EmailJS! Response: ${responseText}`);
+    console.log(`✅ Email sent via EmailJS (template: ${templateId})`);
     return { success: true };
   } catch (err) {
-    console.error("❌ Email sending failed (Network/Other):", err.message);
+    console.error("❌ Email send failed:", err.message);
     throw err;
   }
 };
@@ -118,10 +96,17 @@ const sendLoginVerificationEmail = async (toEmail, verifyLink) => {
 const sendStaleAuditNotification = async (toEmail, toolChangesText, reAuditUrl) => {
   const email_subject = "Action Required: Price Changes Detected in Your SaaS Stack ⚠️";
   
-  // Format tool changes lines into bullet points
+  // Format tool changes lines into bullet points or links
   const formattedChanges = toolChangesText
     .split("\n")
-    .map(line => `<li style="margin-bottom: 8px;"><strong>${line}</strong></li>`)
+    .map(line => {
+      const trimmed = line.trim();
+      if (trimmed.startsWith("👉 Re-audit here:")) {
+        const url = trimmed.replace("👉 Re-audit here:", "").trim();
+        return `<li style="list-style-type: none; margin-bottom: 12px; margin-top: -4px;"><a href="${url}" target="_blank" style="color: #e02424; text-decoration: underline; font-weight: bold;">Click here to Re-run this Audit</a></li>`;
+      }
+      return `<li style="margin-bottom: 8px;"><strong>${trimmed}</strong></li>`;
+    })
     .join("");
 
   const email_body = `
