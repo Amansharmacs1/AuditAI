@@ -61,6 +61,11 @@ const auditSchema = new mongoose.Schema(
     lastCheckedAt: {
       type: Date,
     },
+
+    notificationSent: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,

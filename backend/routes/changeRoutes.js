@@ -5,6 +5,7 @@ const path = require("path");
 
 const Audit = require("../models/Audit");
 const { detectAuditChanges } = require("../services/changeDetectionService");
+const { sendStaleAuditNotification } = require("../utils/emailService");
 
 const PRICING_PATH = path.join(__dirname, "../data/pricing.json");
 
@@ -45,7 +46,33 @@ router.post("/", async (req, res) => {
         if (result === true) {
           outdatedAudits++;
           updatedAuditIds.push(audit._id.toString());
-          console.log(`[Stale Audit Detected] Checked audit: ${audit._id} - Marked as outdated.`);
+          
+          if (!audit.notificationSent) {
+            console.log(`[Stale Audit Detected] Checked audit: ${audit._id} - Marked as outdated. Sending email...`);
+            
+            // Format changes text: e.g. "Cursor Pro changed from $20 → $25."
+            const changesTextList = [];
+            for (const key of Object.keys(audit.pricingChanges)) {
+              const change = audit.pricingChanges[key];
+              const toolPlanName = key.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+              changesTextList.push(`${toolPlanName} changed from $${change.oldPrice} → $${change.newPrice}.`);
+            }
+            const toolChangesText = changesTextList.join("\n");
+            
+            const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/$/, "");
+            const reAuditUrl = `${frontendUrl}/audit/${audit._id}/re-audit`;
+
+            try {
+              console.log(`Sending notification email to ${audit.userEmail}`);
+              await sendStaleAuditNotification(audit.userEmail, toolChangesText, reAuditUrl);
+              audit.notificationSent = true;
+              await audit.save();
+              console.log(`Notification sent successfully to ${audit.userEmail}`);
+            } catch (emailErr) {
+              console.error(`❌ Email notification failed for audit ${audit._id} (${audit.userEmail}):`, emailErr.message);
+              // Do NOT crash the endpoint. The audit remains saved as outdated.
+            }
+          }
         }
       }
     }

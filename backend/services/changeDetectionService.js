@@ -62,6 +62,10 @@ async function detectAuditChanges(audit, currentPricing) {
   audit.pricingChanges = changes;
   audit.lastCheckedAt = new Date();
 
+  if (!hasChanges) {
+    audit.notificationSent = false;
+  }
+
   await audit.save();
   return hasChanges;
 }
