@@ -55,6 +55,7 @@ app.use("/api/audit", auditRoutes);
 app.use("/api/ai", require("./routes/aiRoutes"));
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/leads", require("./routes/leadRoutes"));
+app.use("/api/detect-changes", require("./routes/changeRoutes"));
 
 // test route
 app.get("/", (req, res) => {

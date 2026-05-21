@@ -1,3 +1,5 @@
+const pricingService = require("../services/pricingService");
+
 /**
  * Hardcoded Audit Engine
  * Evaluates SaaS tools against current pricing data to find exact savings.
@@ -32,7 +34,9 @@ function runAuditEngine(tools) {
     if (tName.includes("chatgpt")) {
       if (tPlan.includes("team")) {
         if (seats < 2) {
-          const newCost = 20 * seats; // Plus plan
+          const plusPrice = pricingService.getToolPrice("ChatGPT", "Plus");
+          const teamPrice = pricingService.getToolPrice("ChatGPT", "Team");
+          const newCost = plusPrice * seats; // Plus plan
           const savings = currentCost - newCost;
           if (savings > 0) {
             totalSavings += savings;
@@ -40,7 +44,7 @@ function runAuditEngine(tools) {
               tool: tool.tool,
               action: "Downgrade to Plus",
               savings: savings,
-              reason: "Team plan requires minimum 2 seats and costs $30/mo. You only have 1 user, making the $20/mo Plus plan a better fit."
+              reason: `Team plan requires minimum 2 seats and costs $${teamPrice}/mo. You only have 1 user, making the $${plusPrice}/mo Plus plan a better fit.`
             });
           }
         }
@@ -64,7 +68,10 @@ function runAuditEngine(tools) {
     if (tName.includes("claude")) {
       if (tPlan.includes("team")) {
         if (seats < 5) {
-          const newCost = 20 * seats; // Pro plan
+          const proPrice = pricingService.getToolPrice("Claude", "Pro");
+          const teamPrice = pricingService.getToolPrice("Claude", "Team");
+          const teamMinSeatsCost = teamPrice * 5;
+          const newCost = proPrice * seats; // Pro plan
           const savings = currentCost - newCost;
           if (savings > 0) {
             totalSavings += savings;
@@ -72,7 +79,7 @@ function runAuditEngine(tools) {
               tool: tool.tool,
               action: "Downgrade to Pro",
               savings: savings,
-              reason: "Claude Team requires minimum 5 seats ($150/mo). With fewer than 5 users, individual Pro licenses at $20/mo are more cost-effective."
+              reason: `Claude Team requires minimum 5 seats ($${teamMinSeatsCost}/mo). With fewer than 5 users, individual Pro licenses at $${proPrice}/mo are more cost-effective.`
             });
           }
         }
@@ -83,7 +90,9 @@ function runAuditEngine(tools) {
     if (tName.includes("cursor")) {
       if (tPlan.includes("business")) {
         if (seats < 5) {
-          const newCost = 20 * seats; // Pro plan
+          const proPrice = pricingService.getToolPrice("Cursor", "Pro");
+          const businessPrice = pricingService.getToolPrice("Cursor", "Business");
+          const newCost = proPrice * seats; // Pro plan
           const savings = currentCost - newCost;
           if (savings > 0) {
             totalSavings += savings;
@@ -91,7 +100,7 @@ function runAuditEngine(tools) {
               tool: tool.tool,
               action: "Downgrade to Pro",
               savings: savings,
-              reason: "Cursor Business ($40/mo) adds SSO and centralized billing, which is overkill for small teams. Downgrading to Pro ($20/mo) halves the cost."
+              reason: `Cursor Business ($${businessPrice}/mo) adds SSO and centralized billing, which is overkill for small teams. Downgrading to Pro ($${proPrice}/mo) halves the cost.`
             });
           }
         }

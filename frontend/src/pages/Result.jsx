@@ -93,7 +93,7 @@ const Result = () => {
         setRecommendations(latest.recommendations || []);
         setTotalSavings(latest.totalSavings || 0);
       } catch (err) {
-        console.log(err);
+        console.error("Result fetch error:", err.message);
       } finally {
         setLoading(false);
       }

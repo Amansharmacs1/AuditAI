@@ -11,9 +11,11 @@ import {
   downloadSingleAuditPdf,
 } from "../utils/pdfReport";
 import { endpoints } from "../utils/apiConfig";
+import { useNavigate } from "react-router-dom";
 
 const History = () => {
 
+  const navigate = useNavigate();
   const [history, setHistory] = useState([]);
 
   const [loading, setLoading] =
@@ -179,8 +181,24 @@ const History = () => {
               className="card shadow-sm p-4 mb-4"
               style={{
                 borderRadius: "16px",
+                borderLeft: audit.isOutdated ? "4px solid #f59e0b" : "4px solid transparent",
               }}
             >
+              {/* Stale Pricing Badge */}
+              {audit.isOutdated && (
+                <div
+                  className="d-flex align-items-center gap-2 mb-3 p-2 rounded-3"
+                  style={{ background: "#fffbeb", border: "1px solid #fde68a" }}
+                >
+                  <span style={{ fontSize: "1.1rem" }}>⚠️</span>
+                  <div>
+                    <strong style={{ color: "#b45309" }}>Pricing Updated</strong>
+                    <span className="text-muted ms-2 small">
+                      One or more tools in this audit have updated pricing. Run a re-audit to see the impact.
+                    </span>
+                  </div>
+                </div>
+              )}
               <div className="d-flex justify-content-between align-items-start">
 
                 <div>
@@ -208,9 +226,20 @@ const History = () => {
                     Total Spend
                   </small>
 
-                  <div className="mt-2">
+                  <div className="mt-2 d-flex flex-wrap gap-2">
+                    {/* Re-Audit CTA — only shown if pricing is stale */}
+                    {audit.isOutdated && (
+                      <button
+                        id={`re-audit-btn-${audit._id}`}
+                        className="btn btn-sm btn-warning fw-bold"
+                        onClick={() => navigate(`/audit/${audit._id}/re-audit`)}
+                        title="Re-run audit with updated pricing"
+                      >
+                        🔄 Re-Audit
+                      </button>
+                    )}
                     <button
-                      className="btn btn-sm btn-outline-primary me-2"
+                      className="btn btn-sm btn-outline-primary me-0"
                       onClick={() =>
                         setOpenAuditId((prev) =>
                           prev === audit._id
@@ -224,7 +253,7 @@ const History = () => {
                         : "View Details"}
                     </button>
                     <button
-                      className="btn btn-sm btn-outline-secondary me-2"
+                      className="btn btn-sm btn-outline-secondary me-0"
                       onClick={() =>
                         handleDownloadSingleAudit(audit)
                       }

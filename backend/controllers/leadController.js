@@ -2,6 +2,7 @@ const Lead = require("../models/Lead");
 const Audit = require("../models/Audit");
 const { runAuditEngine } = require("../utils/auditEngine");
 const { sendAuditConfirmationEmail } = require("../utils/emailService");
+const pricingService = require("../services/pricingService");
 
 // In CommonJS, nanoid is an ESM module in versions > 3. 
 // We are using nanoid@3.3.7 so we can require it synchronously.
@@ -80,6 +81,8 @@ Focus on the most impactful optimization. Maintain a professional, encouraging, 
     // 4. Generate Share ID
     const publicShareId = nanoid(10); // e.g., 'V1StGXR8_Z'
 
+    const pricingSnapshot = pricingService.createPricingSnapshot(enrichedTools);
+
     // 5. Save Lead
     const newLead = new Lead({
       userEmail,
@@ -93,6 +96,7 @@ Focus on the most impactful optimization. Maintain a professional, encouraging, 
       recommendations,
       aiSummary,
       publicShareId,
+      pricingSnapshot,
     });
 
     await newLead.save();
@@ -105,6 +109,7 @@ Focus on the most impactful optimization. Maintain a professional, encouraging, 
         summary: aiSummary,
         recommendations: recommendations || [],
         totalSavings: totalSavings || 0,
+        pricingSnapshot,
       });
       await newAudit.save();
       console.log(`✅ Audit saved to history for ${userEmail}`);
@@ -157,6 +162,7 @@ exports.getSharedAudit = async (req, res) => {
       recommendations: lead.recommendations,
       aiSummary: lead.aiSummary,
       createdAt: lead.createdAt,
+      pricingSnapshot: lead.pricingSnapshot,
     };
 
     return res.json({ success: true, data: safeData });

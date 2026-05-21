@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const Audit = require("../models/Audit"); // ✅ REQUIRED
 const authMiddleware = require("../middleware/authMiddleware");
+const pricingService = require("../services/pricingService");
 
 router.use(authMiddleware);
 
@@ -68,13 +69,16 @@ Maintain a professional, encouraging, and advisory tone. If their savings are ve
       console.error("LLM Generation failed, using fallback summary");
     }
 
+    const pricingSnapshot = pricingService.createPricingSnapshot(enrichedTools);
+
     // ✅ SAVE TO DB (FIXED)
     const newAudit = new Audit({
       userEmail: req.user.email,
       tools: enrichedTools,
       summary: summary,
       recommendations: recommendations,
-      totalSavings: totalSavings
+      totalSavings: totalSavings,
+      pricingSnapshot: pricingSnapshot
     });
 
     const saved = await newAudit.save();

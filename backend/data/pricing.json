@@ -1,0 +1,42 @@
+{
+  "chatgpt_plus": {
+    "tool": "ChatGPT",
+    "plan": "Plus",
+    "monthlyPrice": 20
+  },
+  "chatgpt_team": {
+    "tool": "ChatGPT",
+    "plan": "Team",
+    "monthlyPrice": 30
+  },
+  "claude_pro": {
+    "tool": "Claude",
+    "plan": "Pro",
+    "monthlyPrice": 20
+  },
+  "claude_team": {
+    "tool": "Claude",
+    "plan": "Team",
+    "monthlyPrice": 30
+  },
+  "cursor_pro": {
+    "tool": "Cursor",
+    "plan": "Pro",
+    "monthlyPrice": 20
+  },
+  "cursor_business": {
+    "tool": "Cursor",
+    "plan": "Business",
+    "monthlyPrice": 40
+  },
+  "github_copilot_individual": {
+    "tool": "GitHub Copilot",
+    "plan": "Individual",
+    "monthlyPrice": 10
+  },
+  "github_copilot_business": {
+    "tool": "GitHub Copilot",
+    "plan": "Business",
+    "monthlyPrice": 19
+  }
+}
